@@ -1,0 +1,35 @@
+{
+  "resultCode": 200,
+  "resultMsg": "성공했습니다.",
+  "totalCount": 2,
+  "result": [
+    {
+      "recrutPblntSn": 700001,
+      "recrutPbancTtl": "2026년 전산직(정보보안) 신입 채용",
+      "instNm": "가상공공기관",
+      "ncsCdLst": "R600002,R600020",
+      "workRgnNmLst": "광주,서울",
+      "hireTypeNmLst": "정규직",
+      "acbgCondNmLst": "학력무관",
+      "recrutSe": "R2010",
+      "aplyQlfcCn": "Java, PostgreSQL 활용 가능자",
+      "prefCn": "리눅스 운영 경험",
+      "pbancBgngYmd": "20261125",
+      "pbancEndYmd": "20991231",
+      "ongoingYn": "Y",
+      "srcUrl": "https://example.invalid/recruit/700001"
+    },
+    {
+      "recrutPblntSn": 700002,
+      "recrutPbancTtl": "경력직 채용",
+      "instNm": "예시진흥원",
+      "ncsCdLst": "R600020",
+      "workRgnNmLst": "해외",
+      "recrutSe": "R2020",
+      "pbancBgngYmd": "20261120",
+      "pbancEndYmd": "20991231",
+      "ongoingYn": "Y",
+      "srcUrl": "www.example.invalid"
+    }
+  ]
+}

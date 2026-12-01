@@ -38,6 +38,9 @@ class SyncIntegrationTest {
 		if (uri.getPath().equals("/job-search")) {
 			return StubServer.Reply.ok(saraminBody.get());
 		}
+		if (uri.getPath().equals("/list")) {
+			return StubServer.Reply.ok(StubServer.fixture("alio/list.json"));
+		}
 		if (work24Blocked.get()) {
 			return StubServer.Reply.ok("<GO24><error>개인회원은 사용할 수 없는 OPEN-API입니다.</error></GO24>");
 		}
@@ -51,6 +54,8 @@ class SyncIntegrationTest {
 		registry.add("app.sources.saramin.api-key", () -> "test-key");
 		registry.add("app.sources.work24.base-url", server::url);
 		registry.add("app.sources.work24.api-key", () -> "test-key");
+		registry.add("app.sources.alio.base-url", server::url);
+		registry.add("app.sources.alio.api-key", () -> "test-key");
 	}
 
 	@AfterAll
@@ -92,11 +97,16 @@ class SyncIntegrationTest {
 	}
 
 	@Test
-	void storesPostingsFromBothSources() {
+	void storesPostingsFromAllSources() {
 		List<SyncRun> result = syncService.syncAll();
 
 		assertThat(result).extracting(SyncRun::getStatus).containsOnly(SyncStatus.SUCCESS);
-		assertThat(postings.count()).isEqualTo(3);
+		assertThat(postings.count()).isEqualTo(5);
+		Stored alio = stored(JobSource.ALIO, "700001");
+		assertThat(alio.category()).isEqualTo("IT");
+		assertThat(alio.region()).as("광주는 전남광주 시도").isEqualTo("12000");
+		assertThat(alio.techStacks()).containsExactly("Java", "Linux", "PostgreSQL");
+		assertThat(stored(JobSource.ALIO, "700002").region()).isNull();
 		Stored backend = stored(JobSource.SARAMIN, "900001");
 		assertThat(backend.category()).as("웹개발보다 백엔드 우선").isEqualTo("BACKEND");
 		assertThat(backend.region()).isEqualTo("41135");
@@ -121,7 +131,7 @@ class SyncIntegrationTest {
 
 		List<SyncRun> second = syncService.syncAll();
 
-		assertThat(postings.count()).isEqualTo(3);
+		assertThat(postings.count()).isEqualTo(5);
 		assertThat(second).allSatisfy(run -> {
 			assertThat(run.getInserted()).isZero();
 			assertThat(run.getUpdated()).isPositive();
@@ -135,7 +145,9 @@ class SyncIntegrationTest {
 		assertThat(work24.employmentType()).isEqualTo("기간의 정함이 없는 근로계약");
 		assertThat(work24.techStacks()).containsExactly("Java", "Kotlin", "Oracle", "Spring");
 		// 다음 증분 수집은 저장한 기준 시각부터
-		assertThat(server.requests.getFirst().getQuery()).contains("updated_min=1790002000", "sort=ua");
+		assertThat(server.requests).filteredOn(uri -> uri.getPath().equals("/job-search"))
+				.singleElement()
+				.satisfies(uri -> assertThat(uri.getQuery()).contains("updated_min=1790002000", "sort=ua"));
 	}
 
 	@Test
@@ -144,8 +156,8 @@ class SyncIntegrationTest {
 
 		syncService.syncAll();
 
-		assertThat(postings.count()).isEqualTo(2);
-		assertThat(runs.findAll()).hasSize(2).anySatisfy(run -> {
+		assertThat(postings.count()).isEqualTo(4);
+		assertThat(runs.findAll()).hasSize(3).anySatisfy(run -> {
 			assertThat(run.getSource()).isEqualTo(JobSource.WORK24);
 			assertThat(run.getStatus()).isEqualTo(SyncStatus.FAILED);
 			assertThat(run.getErrorMessage()).contains("개인회원").doesNotContain("test-key");
