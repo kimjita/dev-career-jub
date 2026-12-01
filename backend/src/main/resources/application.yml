@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: backend
+  config:
+    # 저장소 루트 또는 backend/ 의 .env 를 읽는다 (환경변수가 있으면 환경변수가 우선)
+    import:
+      - optional:file:../.env[.properties]
+      - optional:file:.env[.properties]
+  datasource:
+    url: jdbc:postgresql://localhost:${DB_PORT:5433}/${DB_NAME:devcareer}
+    username: ${DB_USERNAME:devcareer}
+    password: ${DB_PASSWORD:devcareer}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+app:
+  sources:
+    saramin:
+      api-key: ${SARAMIN_API_KEY:}
+      base-url: https://oapi.saramin.co.kr
+      # 1회 수집당 최대 호출 수. 하루 4회 실행 x 20 = 80회 (한도 500회)
+      max-pages: 20
+      page-size: 110
+    work24:
+      api-key: ${WORK24_API_KEY:}
+      base-url: https://www.work24.go.kr
+      max-pages: 10
+      page-size: 100
+      # 1회 수집당 상세 호출 상한 (공식 호출 한도 미확인이라 보수적으로)
+      max-detail-calls: 200
+      # 고용24 직종코드 중 개발 직무 (docs/sources/work24.md)
+      occupation-codes: >-
+        133100,133101,133102,133200,133201,133202,133203,133204,133205,133206,133207,133300,133301,133900,
+        134100,134200,134201,134202,134900,135100,135101,135102,135200
+  sync:
+    enabled: true
+    cron: "0 0 7,12,17,22 * * *"
+    close-cron: "0 10 * * * *"
+    zone: Asia/Seoul
+    run-on-startup: ${SYNC_ON_STARTUP:false}
