@@ -16,6 +16,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import org.hibernate.annotations.BatchSize;
 
 /** 수집된 공고 1건. (source, sourceId) 가 원천 식별자다. */
 @Entity
@@ -79,7 +80,11 @@ public class JobPosting {
 
 	private Instant updatedAt;
 
+	/** 데모 시더가 만든 가상 공고. 데모를 끄면 이 표시가 있는 공고만 지운다. */
+	private boolean demo;
+
 	@ManyToMany
+	@BatchSize(size = 100)
 	@JoinTable(name = "job_posting_tech_stack", joinColumns = @JoinColumn(name = "job_posting_id"),
 			inverseJoinColumns = @JoinColumn(name = "tech_stack_id"))
 	private Set<TechStack> techStacks = new LinkedHashSet<>();
@@ -114,6 +119,14 @@ public class JobPosting {
 		this.status = content.status();
 		this.fetchedAt = now;
 		this.updatedAt = now;
+	}
+
+	public void markDemo(boolean demo) {
+		this.demo = demo;
+	}
+
+	public boolean isDemo() {
+		return demo;
 	}
 
 	public void replaceTechStacks(Collection<TechStack> next) {

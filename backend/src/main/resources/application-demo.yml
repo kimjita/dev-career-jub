@@ -1,0 +1,8 @@
+# 인증키 없이 가상 공고로 서비스를 보여 주는 모드. 기본은 꺼짐.
+# 켜기: SPRING_PROFILES_ACTIVE=demo (또는 --spring.profiles.active=demo)
+app:
+  demo:
+    enabled: true
+  sync:
+    # 가상 데이터와 실제 데이터가 섞이지 않게 수집을 끈다
+    enabled: false

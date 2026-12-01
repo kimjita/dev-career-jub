@@ -51,6 +51,16 @@ public class JobUpsertService {
 
 	@Transactional
 	public Result upsert(List<NormalizedJobPosting> batch) {
+		return save(batch, false);
+	}
+
+	/** 가상 공고를 데모 표시와 함께 저장한다. 같은 식별자의 실제 공고가 있으면 건드리지 않는다. */
+	@Transactional
+	public Result upsertDemo(List<NormalizedJobPosting> batch) {
+		return save(batch, true);
+	}
+
+	private Result save(List<NormalizedJobPosting> batch, boolean demo) {
 		// 기준 데이터는 작아서 배치마다 읽는다
 		Map<String, TechStack> techByName = techStacks.findAll().stream()
 				.collect(Collectors.toMap(TechStack::getName, Function.identity()));
@@ -69,20 +79,27 @@ public class JobUpsertService {
 			if (isNew) {
 				posting = new JobPosting(source.source(), source.sourceId(), now);
 			}
+			else if (demo && !posting.isDemo()) {
+				continue;
+			}
+			// 실제 수집이 데모 공고와 같은 식별자를 받으면 실제 공고가 된다 (이전 가상 값은 이어받지 않는다)
+			boolean replacesDemo = !demo && posting.isDemo();
+			JobPosting previous = replacesDemo ? null : posting;
 			// 상세를 생략한 재수집에서 본문·키워드·상세 전용 값이 지워지지 않게 한다
-			String description = keep(source.description(), posting.getDescription());
-			String keywords = keep(source.keywords(), posting.getSourceKeywords());
+			String description = keep(source.description(), previous == null ? null : previous.getDescription());
+			String keywords = keep(source.keywords(), previous == null ? null : previous.getSourceKeywords());
 			String title = truncate(source.title(), 500);
 			Region region = region(source, regionResolver);
 			boolean expired = source.closesAt() != null && source.closesAt().isBefore(now);
 			posting.apply(new JobPosting.Content(title, truncate(source.companyName(), 200),
 					category(source, categoryById), region, source.careerType(), source.careerMinYears(),
-					source.careerMaxYears(), truncate(keep(source.employmentType(), posting.getEmploymentType()), 100),
+					source.careerMaxYears(), truncate(keep(source.employmentType(), previous == null ? null : previous.getEmploymentType()), 100),
 					truncate(source.education(), 100), truncate(source.salaryText(), 200), description, keywords,
 					source.postedAt(), source.closesAt(), fit(source.sourceUrl(), 1000),
 					source.active() && !expired ? JobStatus.OPEN : JobStatus.CLOSED), now);
 			posting.replaceTechStacks(extractor.extract(title, keywords, description).stream()
 					.map(techByName::get).toList());
+			posting.markDemo(demo);
 			postings.save(posting);
 			if (isNew) {
 				inserted++;
