@@ -1,23 +1,22 @@
 import { useEffect } from 'react'
 import { useSearchParams } from 'react-router'
 import { useApi } from '../api/context'
-import type { JobQuery, SortOrder } from '../api/types'
+import type { Filters, JobQuery, SortOrder } from '../api/types'
 import { FilterPanel } from '../components/FilterPanel'
 import { JobCard } from '../components/JobCard'
 import { Pagination } from '../components/Pagination'
 import { SearchBar } from '../components/SearchBar'
 import { Empty, ErrorView, Loading } from '../components/StateViews'
-import { useAsync } from '../hooks/useAsync'
+import { useAsync, type AsyncResult } from '../hooks/useAsync'
 import { parseSearchParams, toSearchParams } from '../lib/searchParams'
 
-export function JobListPage() {
+export function JobListPage({ filters }: { filters: AsyncResult<Filters> }) {
   const api = useApi()
   const [params, setParams] = useSearchParams()
   const query = parseSearchParams(params)
   const search = toSearchParams(query).toString()
 
   const jobs = useAsync(search, (signal) => api.getJobs(query, signal))
-  const filters = useAsync('filters', (signal) => api.getFilters(signal))
 
   useEffect(() => {
     document.title = '개발자 채용 공고'
@@ -26,6 +25,12 @@ export function JobListPage() {
   /** 조건이 바뀌면 첫 페이지로 돌아간다 */
   function update(changes: Partial<JobQuery>) {
     setParams(toSearchParams({ ...query, page: 0, ...changes }))
+  }
+
+  /** 필터 조회도 실패했으면 함께 다시 시도해야 필터와 샘플 데이터 배너가 돌아온다 */
+  function retryJobs() {
+    jobs.retry()
+    if (filters.state.status === 'error') filters.retry()
   }
 
   function goToPage(page: number) {
@@ -63,7 +68,7 @@ export function JobListPage() {
             </label>
           </div>
           {jobs.state.status === 'loading' && <Loading label="공고를 불러오는 중…" />}
-          {jobs.state.status === 'error' && <ErrorView error={jobs.state.error} onRetry={jobs.retry} />}
+          {jobs.state.status === 'error' && <ErrorView error={jobs.state.error} onRetry={retryJobs} />}
           {jobs.state.status === 'success' &&
             (jobs.state.data.content.length > 0 ? (
               <>

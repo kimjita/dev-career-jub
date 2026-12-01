@@ -2,13 +2,13 @@ import { useEffect } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { useApi } from '../api/context'
 import { ApiError } from '../api/error'
-import type { JobDetail } from '../api/types'
+import type { Filters, JobDetail } from '../api/types'
 import { SaraminAttribution, SourceBadge, TechTags } from '../components/JobMeta'
 import { Empty, ErrorView, Loading } from '../components/StateViews'
-import { useAsync } from '../hooks/useAsync'
+import { useAsync, type AsyncResult } from '../hooks/useAsync'
 import { formatCareer, formatCloses, formatDate, safeHttpUrl, sourceName } from '../lib/format'
 
-export function JobDetailPage() {
+export function JobDetailPage({ filters }: { filters: AsyncResult<Filters> }) {
   const api = useApi()
   const { id = '' } = useParams()
   const location = useLocation()
@@ -21,6 +21,12 @@ export function JobDetailPage() {
     window.scrollTo(0, 0)
   }, [id])
 
+  /** 샘플 데이터 배너가 필터 응답에 달려 있어 그것도 실패했으면 함께 다시 시도한다 */
+  function retryAll() {
+    retry()
+    if (filters.state.status === 'error') filters.retry()
+  }
+
   return (
     <>
       <p>
@@ -28,15 +34,19 @@ export function JobDetailPage() {
       </p>
       {state.status === 'loading' && <Loading label="공고를 불러오는 중…" />}
       {state.status === 'error' &&
-        (state.error instanceof ApiError && state.error.status === 404 ? (
+        (isMissing(state.error) ? (
           <Empty title="공고를 찾을 수 없습니다." />
         ) : (
-          <ErrorView error={state.error} onRetry={retry} />
+          <ErrorView error={state.error} onRetry={retryAll} />
         ))}
       {state.status === 'success' && <JobArticle job={state.data} />}
     </>
   )
 }
+
+/** 숫자가 아닌 id 같은 잘못된 주소(400)도 없는 공고로 안내한다 */
+const isMissing = (error: unknown) =>
+  error instanceof ApiError && (error.status === 404 || error.status === 400)
 
 function JobArticle({ job }: { job: JobDetail }) {
   const url = safeHttpUrl(job.sourceUrl)

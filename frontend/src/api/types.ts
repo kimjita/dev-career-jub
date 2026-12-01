@@ -48,6 +48,8 @@ export interface JobPage {
 }
 
 export interface Filters {
+  /** 서버가 샘플 데이터로 동작 중이면 true */
+  demo?: boolean
   jobCategories: CodeName[]
   regions: Region[]
   careerTypes: CareerType[]

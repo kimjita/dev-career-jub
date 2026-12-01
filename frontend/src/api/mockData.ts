@@ -12,6 +12,7 @@ const category = {
 } satisfies Record<string, CodeName>
 
 export const mockFilters: Filters = {
+  demo: true,
   jobCategories: Object.values(category),
   regions: [
     {
@@ -61,20 +62,20 @@ type Seed = [
 ]
 
 const seeds: Seed[] = [
-  ['백엔드 개발자 (Java/Spring)', '가온소프트', 'backend', '11680', 'EXPERIENCED', 3, 7, ['Java', 'Spring Boot', 'MySQL', 'AWS']],
-  ['프론트엔드 개발자', '나래랩스', 'frontend', '11440', 'ANY', null, null, ['TypeScript', 'React']],
-  ['신입 서버 개발자', '다온시스템', 'backend', '41135', 'NEW', null, null, ['Java', 'Spring Boot', 'PostgreSQL']],
-  ['데이터 엔지니어', '라온데이터', 'data', '11560', 'EXPERIENCED', 5, null, ['Python', 'AWS', 'PostgreSQL']],
-  ['iOS 앱 개발자', '마루모바일', 'mobile', '11680', 'EXPERIENCED', 2, 5, ['Swift']],
-  ['DevOps 엔지니어', '바른클라우드', 'devops', '41135', 'EXPERIENCED', 4, 10, ['AWS', 'Docker', 'Kubernetes']],
-  ['Kotlin 백엔드 개발자', '새솔페이', 'backend', '11560', 'EXPERIENCED', 3, null, ['Kotlin', 'Spring Boot', 'MySQL', 'Kubernetes']],
-  ['웹 프론트엔드 신입 채용', '아라커머스', 'frontend', '26350', 'NEW', null, null, ['TypeScript', 'Vue.js']],
-  ['Node.js 서버 개발자', '자람에듀', 'backend', '11440', 'ANY', null, null, ['Node.js', 'TypeScript', 'PostgreSQL', 'Docker']],
-  ['머신러닝 데이터 분석가', '차오름AI', 'data', '30200', 'ANY', null, null, ['Python']],
-  ['React 프론트엔드 리드', '가온소프트', 'frontend', '11680', 'EXPERIENCED', 7, null, ['TypeScript', 'React', 'AWS']],
-  ['인프라 운영 담당자', '타래네트웍스', 'devops', '41117', 'NEW', null, null, ['Docker']],
-  ['풀스택 개발자', '파랑스튜디오', 'frontend', '26350', 'EXPERIENCED', 2, 6, ['React', 'Node.js', 'MySQL']],
-  ['공공 SI 자바 개발자', '하늘정보기술', 'backend', '30200', 'EXPERIENCED', 1, 3, ['Java']],
+  ['백엔드 개발자 (Java/Spring)', '(가상) 예시회사 01', 'backend', '11680', 'EXPERIENCED', 3, 7, ['Java', 'Spring Boot', 'MySQL', 'AWS']],
+  ['프론트엔드 개발자', '(가상) 예시회사 02', 'frontend', '11440', 'ANY', null, null, ['TypeScript', 'React']],
+  ['신입 서버 개발자', '(가상) 예시회사 03', 'backend', '41135', 'NEW', null, null, ['Java', 'Spring Boot', 'PostgreSQL']],
+  ['데이터 엔지니어', '(가상) 예시회사 04', 'data', '11560', 'EXPERIENCED', 5, null, ['Python', 'AWS', 'PostgreSQL']],
+  ['iOS 앱 개발자', '(가상) 예시회사 05', 'mobile', '11680', 'EXPERIENCED', 2, 5, ['Swift']],
+  ['DevOps 엔지니어', '(가상) 예시회사 06', 'devops', '41135', 'EXPERIENCED', 4, 10, ['AWS', 'Docker', 'Kubernetes']],
+  ['Kotlin 백엔드 개발자', '(가상) 예시회사 07', 'backend', '11560', 'EXPERIENCED', 3, null, ['Kotlin', 'Spring Boot', 'MySQL', 'Kubernetes']],
+  ['웹 프론트엔드 신입 채용', '(가상) 예시회사 08', 'frontend', '26350', 'NEW', null, null, ['TypeScript', 'Vue.js']],
+  ['Node.js 서버 개발자', '(가상) 예시회사 09', 'backend', '11440', 'ANY', null, null, ['Node.js', 'TypeScript', 'PostgreSQL', 'Docker']],
+  ['머신러닝 데이터 분석가', '(가상) 예시회사 10', 'data', '30200', 'ANY', null, null, ['Python']],
+  ['React 프론트엔드 리드', '(가상) 예시회사 01', 'frontend', '11680', 'EXPERIENCED', 7, null, ['TypeScript', 'React', 'AWS']],
+  ['인프라 운영 담당자', '(가상) 예시회사 11', 'devops', '41117', 'NEW', null, null, ['Docker']],
+  ['풀스택 개발자', '(가상) 예시회사 12', 'frontend', '26350', 'EXPERIENCED', 2, 6, ['React', 'Node.js', 'MySQL']],
+  ['공공 SI 자바 개발자', '(가상) 예시회사 13', 'backend', '30200', 'EXPERIENCED', 1, 3, ['Java']],
 ]
 
 const sources: KnownSource[] = ['WORK24', 'SARAMIN', 'ALIO']

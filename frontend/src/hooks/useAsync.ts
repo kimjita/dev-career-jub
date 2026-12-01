@@ -5,10 +5,18 @@ export type AsyncState<T> =
   | { status: 'error'; error: unknown }
   | { status: 'success'; data: T }
 
+export interface AsyncResult<T> {
+  state: AsyncState<T>
+  retry: () => void
+}
+
 /**
  * key가 바뀔 때마다 다시 불러온다. 이전 요청은 취소하고 늦게 온 응답은 버린다.
  */
-export function useAsync<T>(key: string, load: (signal: AbortSignal) => Promise<T>) {
+export function useAsync<T>(
+  key: string,
+  load: (signal: AbortSignal) => Promise<T>,
+): AsyncResult<T> {
   const [attempt, setAttempt] = useState(0)
   const requestKey = `${attempt}:${key}`
   const [result, setResult] = useState<{ key: string; state: AsyncState<T> }>()

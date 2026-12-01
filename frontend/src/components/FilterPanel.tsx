@@ -79,17 +79,23 @@ export function FilterPanel({
         </select>
       </label>
       <fieldset>
-        <legend>기술 스택 (모두 포함)</legend>
-        {techStacks.map((tech) => (
-          <label key={tech} className="check">
-            <input
-              type="checkbox"
-              checked={query.techStacks.includes(tech)}
-              onChange={(event) => toggleTech(tech, event.target.checked)}
-            />
-            {tech}
-          </label>
-        ))}
+        <legend>
+          기술 스택 (모두 포함)
+          {query.techStacks.length > 0 && ` · ${query.techStacks.length}개 선택`}
+        </legend>
+        {/* 항목이 많아 목록 안에서 스크롤한다 */}
+        <div className="tech-list">
+          {techStacks.map((tech) => (
+            <label key={tech} className="check">
+              <input
+                type="checkbox"
+                checked={query.techStacks.includes(tech)}
+                onChange={(event) => toggleTech(tech, event.target.checked)}
+              />
+              {tech}
+            </label>
+          ))}
+        </div>
       </fieldset>
     </div>
   )

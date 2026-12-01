@@ -1,9 +1,10 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import { ApiContext } from '../api/context'
+import { ApiError } from '../api/error'
 import { createMockApi, MOCK_ERROR_KEYWORD } from '../api/mock'
 import type { JobsApi } from '../api/types'
 
@@ -94,8 +95,8 @@ describe('목록', () => {
 
   it('키워드를 검색하고 조건을 초기화한다', async () => {
     const user = renderAt('/jobs')
-    await user.type(screen.getByRole('searchbox', { name: '키워드' }), ' 가온 {Enter}')
-    expect(url().searchParams.get('keyword')).toBe('가온')
+    await user.type(screen.getByRole('searchbox', { name: '키워드' }), ' 예시회사 01 {Enter}')
+    expect(url().searchParams.get('keyword')).toBe('예시회사 01')
     expect(await screen.findByText('총 6건')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: '조건 초기화' }))
     expect(url().search).toBe('')
@@ -146,6 +147,120 @@ describe('목록의 출처 표기', () => {
       const attribution = within(card).queryByRole('link', { name: 'Powered by 취업 사람인' })
       expect(attribution !== null).toBe(within(card).queryByText('출처 사람인') !== null)
     }
+  })
+})
+
+describe('샘플 데이터 안내', () => {
+  const withDemo = (demo: boolean | undefined) => {
+    const api = createMockApi(0)
+    const getFilters = api.getFilters
+    api.getFilters = async () => ({ ...(await getFilters()), demo })
+    return api
+  }
+
+  it.each(['/jobs', '/jobs/1'])('demo면 %s 상단에 보여 준다', async (path) => {
+    renderAt(path, withDemo(true))
+    expect(await screen.findByText('샘플 데이터입니다.')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['/jobs', 'getJobs'],
+    ['/jobs/1', 'getJob'],
+  ] as const)('서버가 돌아온 뒤 %s에서 다시 시도하면 배너도 돌아온다', async (path, method) => {
+    const api = withDemo(true)
+    const down = () => Promise.reject(new ApiError(502))
+    const { getFilters } = api
+    const original = api[method]
+    api.getFilters = down
+    api[method] = down
+    const user = renderAt(path, api)
+    await screen.findAllByRole('alert')
+    api.getFilters = getFilters
+    Object.assign(api, { [method]: original })
+    // 결과 영역의 버튼 (목록 화면에서는 필터 영역 다음에 온다)
+    await user.click(screen.getAllByRole('button', { name: '다시 시도' }).at(-1)!)
+    expect(await screen.findByText('샘플 데이터입니다.')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['/jobs', '(가상) 예시회사 01'],
+    ['/jobs/1', '(가상) 예시회사 01'],
+  ])('%s에서 /filters만 실패하면 공고와 함께 경고를 보여 주고, 다시 시도로 확인한다', async (path, company) => {
+    const api = withDemo(true)
+    const { getFilters } = api
+    api.getFilters = () => Promise.reject(new ApiError(500))
+    const user = renderAt(path, api)
+    expect((await screen.findAllByText(company))[0]).toBeInTheDocument()
+    const banner = await screen.findByRole('note')
+    await within(banner).findByRole('button', { name: '다시 시도' })
+    expect(banner).toHaveTextContent('데이터 상태를 확인할 수 없습니다 — 샘플 데이터일 수 있습니다')
+    api.getFilters = getFilters
+    await user.click(within(banner).getByRole('button', { name: '다시 시도' }))
+    expect(await screen.findByText('샘플 데이터입니다.')).toBeInTheDocument()
+    expect(screen.queryByText(/데이터 상태를 확인/)).not.toBeInTheDocument()
+  })
+
+  describe('/filters 응답이 늦을 때', () => {
+    beforeEach(() => {
+      vi.useFakeTimers()
+    })
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+    const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+
+    it.each(['/jobs', '/jobs/1'])('%s: 1초 전에는 조용하고, 이후 경고하며, 응답이 오면 바뀐다', async (path) => {
+      for (const demo of [true, false]) {
+        const api = createMockApi(0)
+        const filters = await act(async () => {
+          const pending = createMockApi(0).getFilters()
+          await vi.advanceTimersByTimeAsync(0)
+          return pending
+        })
+        let respond!: () => void
+        api.getFilters = () =>
+          new Promise((resolve) => {
+            respond = () => resolve({ ...filters, demo })
+          })
+        renderAt(path, api)
+
+        await advance(999)
+        expect(screen.getAllByText('(가상) 예시회사 01')[0]).toBeInTheDocument()
+        expect(screen.queryByRole('note')).not.toBeInTheDocument()
+        await advance(1)
+        expect(screen.getByRole('note')).toHaveTextContent('데이터 상태를 확인하는 중입니다')
+
+        await act(async () => respond())
+        expect(screen.queryByText(/데이터 상태를 확인/)).not.toBeInTheDocument()
+        expect(screen.queryByText('샘플 데이터입니다.') !== null).toBe(demo)
+        cleanup()
+      }
+    })
+
+    it('1초 안에 응답하면 확인 중 경고를 한 번도 보여 주지 않는다', async () => {
+      const api = createMockApi(500)
+      const getFilters = api.getFilters
+      api.getFilters = async (signal) => ({ ...(await getFilters(signal)), demo: false })
+      renderAt('/jobs', api)
+      await advance(500)
+      expect(screen.getByRole('combobox', { name: '직무' })).toBeInTheDocument()
+      await advance(1000)
+      expect(screen.queryByRole('note')).not.toBeInTheDocument()
+    })
+
+    it('실패는 1초를 기다리지 않고 바로 경고한다', async () => {
+      const api = createMockApi(0)
+      api.getFilters = () => Promise.reject(new ApiError(500))
+      renderAt('/jobs', api)
+      await advance(0)
+      expect(screen.getByRole('note')).toHaveTextContent('데이터 상태를 확인할 수 없습니다')
+    })
+  })
+
+  it.each([false, undefined])('demo가 %s이면 보여 주지 않는다', async (demo) => {
+    renderAt('/jobs', withDemo(demo))
+    await screen.findByRole('combobox', { name: '직무' })
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
   })
 })
 
@@ -204,6 +319,15 @@ describe('상세', () => {
     await user.click((await screen.findAllByRole('link', { name: /데이터/ }))[0])
     await user.click(await screen.findByRole('link', { name: '← 목록으로' }))
     expect(url().pathname + url().search).toBe('/jobs?jobCategory=DATA')
+  })
+
+  it('잘못된 id(400)도 없는 공고로 안내한다', async () => {
+    const api = createMockApi(0)
+    api.getJob = async () => {
+      throw new ApiError(400, { title: 'Bad Request', status: 400 })
+    }
+    renderAt('/jobs/abc', api)
+    expect(await screen.findByText('공고를 찾을 수 없습니다.')).toBeInTheDocument()
   })
 
   it('없는 공고는 안내한다', async () => {

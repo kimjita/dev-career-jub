@@ -65,6 +65,11 @@ describe('HTTP API', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('Bad Gateway', { status: 502 })))
     await expect(httpApi.getFilters()).rejects.toBeInstanceOf(ApiError)
   })
+
+  it('본문 없는 5xx는 서버 연결 실패로 안내한다', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 502 })))
+    await expect(httpApi.getFilters()).rejects.toThrow('서버에 연결할 수 없습니다')
+  })
 })
 
 describe('표시 형식', () => {
