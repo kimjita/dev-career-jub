@@ -1,0 +1,17 @@
+node_modules/
+build/
+.gradle/
+dist/
+.env
+*.local
+.idea/
+.claude/settings.local.json
+
+# 로컬 에이전트 도구 설정 (서비스 코드 아님)
+.claude/
+.codex/
+.openrig/
+.mcp.json
+AGENTS.md
+CLAUDE.md
+rigs/
