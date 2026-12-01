@@ -25,7 +25,7 @@ Wave 0(API 스파이크)에서 실제 응답을 저장해 위 가정을 확정�
 ## 1. 도메인 모델
 
 - **JobPosting** (애그리거트 루트) — 수집된 공고 1건
-  - 원천 식별: `source`(SARAMIN / PUBLIC_INSTITUTION, WORK24는 비활성) + `sourceId` 유니크 → 재수집 시 upsert
+  - 원천 식별: `source`(SARAMIN / ALIO, WORK24는 비활성) + `sourceId` 유니크 → 재수집 시 upsert
   - 소스별 수집기는 공통 인터페이스(`JobSourceClient`)로 분리하고, 응답을 공통 모델로 정규화한다 (어댑터 패턴, README에 이유 기록)
   - 소스 간 중복 공고는 MVP에서 합치지 않고 출처를 함께 표시한다. 중복 판정(회사+제목+마감일)은 후속 과제
   - 제목, 회사명, 직무(JobCategory), 지역(Region), 경력 구분(`NEW`/`EXPERIENCED`/`ANY`) + 최소/최대 연차,
