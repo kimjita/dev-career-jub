@@ -8,6 +8,7 @@ const category = {
   mobile: { code: 'MOBILE', name: '모바일' },
   data: { code: 'DATA', name: '데이터' },
   devops: { code: 'DEVOPS', name: 'DevOps' },
+  it: { code: 'IT', name: '정보통신' },
 } satisfies Record<string, CodeName>
 
 export const mockFilters: Filters = {
@@ -76,10 +77,11 @@ const seeds: Seed[] = [
   ['공공 SI 자바 개발자', '하늘정보기술', 'backend', '30200', 'EXPERIENCED', 1, 3, ['Java']],
 ]
 
-const sources: KnownSource[] = ['WORK24', 'SARAMIN']
+const sources: KnownSource[] = ['WORK24', 'SARAMIN', 'ALIO']
 const sourceHomes: Record<KnownSource, string> = {
   WORK24: 'https://www.work24.go.kr/',
   SARAMIN: 'https://www.saramin.co.kr/',
+  ALIO: 'https://job.alio.go.kr/',
 }
 
 const DAY = 24 * 60 * 60 * 1000
@@ -94,26 +96,34 @@ export const mockJobs: JobDetail[] = Array.from({ length: seeds.length * 3 }, (_
   const round = Math.floor(index / seeds.length)
   const source = sources[index % sources.length]
   const alwaysOpen = index % 7 === 3
+  // 잡알리오: 직무는 IT, 지역은 시도까지, 급여·연차 없음, 원문 URL은 없을 수 있다
+  const isAlio = source === 'ALIO'
+  const jobCategory = isAlio ? category.it : category[categoryKey]
+  const province = mockFilters.regions.find((region) => regionCode.startsWith(region.code))
   return {
     id: index + 1,
     source,
     title: round === 0 ? title : `${title} (${round + 1}차)`,
     companyName: company,
-    jobCategory: category[categoryKey],
-    region: regionByCode.get(regionCode) ?? null,
+    jobCategory,
+    region: isAlio
+      ? province
+        ? { code: province.code, name: province.name }
+        : null
+      : (regionByCode.get(regionCode) ?? null),
     careerType,
-    careerMinYears: min,
-    careerMaxYears: max,
+    careerMinYears: isAlio ? null : min,
+    careerMaxYears: isAlio ? null : max,
     techStacks,
     postedAt: isoDateTime(-index),
     closesAt: alwaysOpen ? null : isoDateTime(7 + ((index * 5) % 40)),
     employmentType: index % 5 === 4 ? '계약직' : '정규직',
     education: index % 4 === 0 ? '대졸 이상' : '학력 무관',
-    salaryText: index % 3 === 0 ? '회사 내규에 따름' : index % 3 === 1 ? '연봉 4,000만원 ~ 6,000만원' : null,
+    salaryText: isAlio ? null : index % 2 === 0 ? '회사 내규에 따름' : '연봉 4,000만원 ~ 6,000만원',
     // 사람인은 상세 본문을 주지 않는다
     description: source === 'SARAMIN' ? null : [
       '[주요 업무]',
-      `- ${company} 서비스의 ${category[categoryKey].name} 개발 및 운영`,
+      `- ${company} 서비스의 ${jobCategory.name} 개발 및 운영`,
       '- 코드 리뷰와 기술 문서 작성',
       '',
       '[자격 요건]',
@@ -122,7 +132,7 @@ export const mockJobs: JobDetail[] = Array.from({ length: seeds.length * 3 }, (_
       '※ 화면 개발용 가짜 공고입니다.',
     ].join('\n'),
     // 가짜 공고라 개별 원문이 없어 출처 첫 화면으로 연결한다
-    sourceUrl: sourceHomes[source],
+    sourceUrl: isAlio && index % 2 === 1 ? null : sourceHomes[source],
     status: 'OPEN',
   }
 })

@@ -78,7 +78,8 @@ describe('표시 형식', () => {
 
   it('모르는 출처는 그대로 보여 준다', () => {
     expect(sourceName('SARAMIN')).toBe('사람인')
-    expect(sourceName('ALIO')).toBe('ALIO')
+    expect(sourceName('ALIO')).toBe('공공기관(잡알리오)')
+    expect(sourceName('NEW_SOURCE')).toBe('NEW_SOURCE')
     expect(sourceName('toString')).toBe('toString')
   })
 

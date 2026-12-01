@@ -1,4 +1,4 @@
-export type KnownSource = 'WORK24' | 'SARAMIN'
+export type KnownSource = 'WORK24' | 'SARAMIN' | 'ALIO'
 /** 출처가 늘어날 수 있어 모르는 값도 받는다 */
 export type Source = KnownSource | (string & {})
 export type CareerType = 'NEW' | 'EXPERIENCED' | 'ANY'

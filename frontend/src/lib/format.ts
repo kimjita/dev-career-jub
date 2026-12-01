@@ -3,6 +3,7 @@ import type { CareerType, JobSummary, KnownSource, Source } from '../api/types'
 const SOURCE_NAMES: Record<KnownSource, string> = {
   WORK24: '고용24',
   SARAMIN: '사람인',
+  ALIO: '공공기관(잡알리오)',
 }
 
 export const CAREER_NAMES: Record<CareerType, string> = {

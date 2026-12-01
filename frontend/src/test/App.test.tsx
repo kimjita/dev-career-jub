@@ -39,7 +39,7 @@ describe('목록', () => {
     expect(await screen.findByText('총 42건')).toBeInTheDocument()
     expect(cards()).toHaveLength(10)
     for (const card of cards()) {
-      expect(within(card).getByText(/^출처 (고용24|사람인)$/)).toBeInTheDocument()
+      expect(within(card).getByText(/^출처 (고용24|사람인|공공기관\(잡알리오\))$/)).toBeInTheDocument()
     }
   })
 
@@ -74,7 +74,7 @@ describe('목록', () => {
     await user.selectOptions(await screen.findByRole('combobox', { name: '직무' }), 'DATA')
     expect(url().searchParams.get('jobCategory')).toBe('DATA')
     expect(url().searchParams.has('page')).toBe(false)
-    expect(await screen.findByText('총 6건')).toBeInTheDocument()
+    expect(await screen.findByText('총 4건')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: '뒤로' }))
     expect(url().search).toBe('?page=3')
@@ -168,15 +168,23 @@ describe('상세', () => {
     expect(screen.getByRole('link', { name: 'Powered by 취업 사람인' })).toHaveAttribute('href', 'https://www.saramin.co.kr')
   })
 
+  it('잡알리오 공고는 본문의 줄바꿈을 살리고 빈 항목을 안내한다', async () => {
+    renderAt('/jobs/3')
+    expect(await screen.findByText('출처 공공기관(잡알리오)')).toBeInTheDocument()
+    expect(screen.getByText(/\[주요 업무\]/).textContent).toContain('\n')
+    expect(screen.getByText('급여').nextSibling).toHaveTextContent('정보 없음')
+    expect(screen.getByRole('link', { name: /공공기관\(잡알리오\)에서 원문 보기/ })).toBeInTheDocument()
+  })
+
   it('선택 항목이 모두 비어 있고 모르는 출처여도 보여 준다', async () => {
     const api = createMockApi(0)
     const job = await api.getJob('1')
     api.getJob = async () => ({
-      ...job, source: 'ALIO', jobCategory: null, region: null, closesAt: null,
+      ...job, source: 'NEW_SOURCE', jobCategory: null, region: null, closesAt: null,
       description: null, sourceUrl: null, employmentType: null, education: null, salaryText: null,
     })
     renderAt('/jobs/1', api)
-    expect(await screen.findByText('출처 ALIO')).toBeInTheDocument()
+    expect(await screen.findByText('출처 NEW_SOURCE')).toBeInTheDocument()
     expect(screen.getByText('상시 채용 / 채용 시 마감')).toBeInTheDocument()
     expect(screen.getByText('원문 링크를 제공할 수 없습니다.')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Powered by 취업 사람인' })).not.toBeInTheDocument()
