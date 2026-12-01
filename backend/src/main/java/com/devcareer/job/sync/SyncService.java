@@ -1,6 +1,7 @@
 package com.devcareer.job.sync;
 
 import com.devcareer.job.domain.JobPostingRepository;
+import com.devcareer.job.domain.JobSource;
 import com.devcareer.job.domain.SyncRun;
 import com.devcareer.job.domain.SyncRunRepository;
 import com.devcareer.job.domain.SyncStatus;
@@ -9,7 +10,9 @@ import com.devcareer.job.source.JobSourceException;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,23 +43,39 @@ public class SyncService {
 		this.clock = clock;
 	}
 
+	/**
+	 * @param skipped        인증키가 없어 건너뛴 소스
+	 * @param alreadyRunning 다른 수집이 실행 중이라 아무것도 하지 않음
+	 */
+	public record Outcome(List<SyncRun> runs, List<JobSource> skipped, boolean alreadyRunning) {
+	}
+
 	/** @return 이번에 실행한 이력. 이미 실행 중이거나 활성 소스가 없으면 비어 있다 */
 	public List<SyncRun> syncAll() {
+		return sync(EnumSet.allOf(JobSource.class)).runs();
+	}
+
+	public Outcome sync(Set<JobSource> sources) {
 		if (!running.compareAndSet(false, true)) {
 			log.info("수집이 이미 실행 중이라 건너뜁니다");
-			return List.of();
+			return new Outcome(List.of(), List.of(), true);
 		}
 		try {
 			List<SyncRun> result = new ArrayList<>();
+			List<JobSource> skipped = new ArrayList<>();
 			for (JobSourceClient client : clients) {
+				if (!sources.contains(client.source())) {
+					continue;
+				}
 				if (client.isEnabled()) {
 					result.add(sync(client));
 				}
 				else {
 					log.info("{} 인증키가 없어 수집하지 않습니다", client.source());
+					skipped.add(client.source());
 				}
 			}
-			return result;
+			return new Outcome(result, skipped, false);
 		}
 		finally {
 			running.set(false);
@@ -72,7 +91,7 @@ public class SyncService {
 		try {
 			Instant watermark = client.fetch(
 					new JobSourceClient.FetchRequest(since,
-							id -> postings.existsBySourceAndSourceIdAndDescriptionIsNotNull(client.source(), id)),
+							id -> postings.existsBySourceAndSourceIdAndDescriptionIsNotNullAndDemoFalse(client.source(), id)),
 					batch -> {
 						JobUpsertService.Result saved = upsertService.upsert(batch);
 						run.count(batch.size(), saved.inserted(), saved.updated());

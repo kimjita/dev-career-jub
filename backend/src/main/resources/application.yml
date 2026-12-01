@@ -15,7 +15,17 @@ spring:
     hibernate:
       ddl-auto: validate
 
+springdoc:
+  swagger-ui:
+    path: /swagger-ui
+
 app:
+  demo:
+    # demo 프로필이 true 로 바꾼다. 직접 설정하지 않는다
+    enabled: false
+  admin:
+    # POST /api/v1/admin/sync 의 X-Admin-Token. 비우면 관리 API 는 모두 401
+    token: ${ADMIN_TOKEN:}
   sources:
     saramin:
       api-key: ${SARAMIN_API_KEY:}
