@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wantedRoot>
+  <total>1</total><startPage>1</startPage><display>100</display>
+  <wanted>
+    <wantedAuthNo>K0000000001</wantedAuthNo>
+    <company>샘플정보시스템</company>
+    <title>응용 소프트웨어 개발자 모집</title>
+    <salTpNm>연봉</salTpNm>
+    <sal>3600만원 ~ 4200만원</sal>
+    <region>서울 마포구</region>
+    <minEdubg>학력무관</minEdubg>
+    <career>경력 2년 이상</career>
+    <regDt>26-11-30</regDt>
+    <closeDt>채용시까지 26-12-30</closeDt>
+    <wantedInfoUrl>https://www.work24.go.kr/example</wantedInfoUrl>
+    <jobsCd>133200</jobsCd>
+  </wanted>
+</wantedRoot>

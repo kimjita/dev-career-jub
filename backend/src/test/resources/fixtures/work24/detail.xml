@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wantedDtl>
+  <wantedAuthNo>K0000000001</wantedAuthNo>
+  <wantedInfo>
+    <jobCont>사내 시스템 개발. 코틀린, 오라클 사용 경험자 우대.</jobCont>
+    <empTpNm>기간의 정함이 없는 근로계약</empTpNm>
+    <enterTpCd>E</enterTpCd>
+    <regionCd>11440</regionCd>
+    <keywordList><srchKeywordNm>자바</srchKeywordNm></keywordList>
+    <keywordList><srchKeywordNm>Spring</srchKeywordNm></keywordList>
+  </wantedInfo>
+</wantedDtl>

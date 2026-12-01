@@ -1,0 +1,55 @@
+{
+  "jobs": {
+    "count": 3,
+    "start": 0,
+    "total": "3",
+    "job": [
+      {
+        "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=900001",
+        "active": 1,
+        "company": { "detail": { "href": "https://example.invalid/company", "name": "가상테크" } },
+        "position": {
+          "title": "Spring Boot 백엔드 개발자",
+          "location": { "code": "102190", "name": "경기 &gt; 성남시 분당구" },
+          "job-type": { "code": "1", "name": "정규직" },
+          "job-mid-code": { "code": "2", "name": "IT개발·데이터" },
+          "job-code": { "code": "87,84", "name": "웹개발,백엔드/서버개발" },
+          "experience-level": { "code": 2, "min": 3, "max": 7, "name": "경력 3~7년" },
+          "required-education-level": { "code": "0", "name": "학력무관" }
+        },
+        "keyword": "Java,SpringBoot,JPA,MySQL",
+        "salary": { "code": "99", "name": "면접후 결정" },
+        "id": "900001",
+        "posting-timestamp": "1790000000",
+        "modification-timestamp": "1790000500",
+        "expiration-timestamp": "1893423599",
+        "close-type": { "code": "1", "name": "접수마감일" }
+      },
+      {
+        "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=900002",
+        "active": 1,
+        "company": { "name": "예시소프트" },
+        "position": {
+          "title": "프론트엔드 신입 (React, TypeScript)",
+          "location": { "code": "101010,101150", "name": "서울 &gt; 강남구,서울 &gt; 서초구" },
+          "job-type": { "code": "1", "name": "정규직" },
+          "job-code": { "code": "92", "name": "프론트엔드" },
+          "experience-level": { "code": 1, "min": 0, "max": 0, "name": "신입" }
+        },
+        "keyword": "React,자바스크립트",
+        "id": "900002",
+        "posting-timestamp": "1790001000",
+        "modification-timestamp": "1790002000",
+        "expiration-timestamp": "1988118000",
+        "close-type": { "code": "2", "name": "채용시" }
+      },
+      {
+        "id": "900003",
+        "active": 1,
+        "position": { "title": "회사명이 없는 공고" },
+        "posting-timestamp": "1790000000",
+        "modification-timestamp": "1790000000"
+      }
+    ]
+  }
+}
